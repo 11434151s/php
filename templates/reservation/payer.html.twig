@@ -1,0 +1,285 @@
+{% extends 'user/base_user.html.twig' %}
+
+{% block title %}Payer la Réservation - EcoShare{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .payment-type-radio {
+        margin-bottom: 15px;
+    }
+    .payment-type-radio input[type="radio"] {
+        margin-right: 10px;
+    }
+    .payment-field {
+        display: none;
+    }
+    .payment-field.show {
+        display: block;
+    }
+    .card-logos {
+        display: flex;
+        gap: 10px;
+        margin-top: 5px;
+    }
+    .card-logo {
+        height: 24px;
+        opacity: 0.6;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<nav class="navbar navbar-expand-lg bg-secondary text-uppercase fixed-top" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('home') }}">EcoShare</a>
+        <button class="navbar-toggler text-uppercase font-weight-bold bg-primary text-white rounded"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarResponsive"
+                aria-controls="navbarResponsive"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            Menu
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="{{ path('home') }}#objects">Objets</a>
+                </li>
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="{{ path('home') }}#reservations">Mes réservations</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<section class="page-section" style="padding-top: 100px;">
+    <div class="container">
+        <div class="row">
+            <!-- Panneau gauche : Résumé de la réservation -->
+            <div class="col-lg-4 mb-4">
+                <div class="card shadow sticky-top" style="top: 100px;">
+                    <div class="card-body">
+                        <div class="text-center mb-3">
+                            <span class="badge bg-warning">RÉSERVATION</span>
+                        </div>
+                        <h5 class="card-title text-center mb-4">{{ reservation.objet ? reservation.objet.titre : 'N/A' }}</h5>
+                        
+                        <hr>
+                        
+                        {% if montantTotal and montantTotal != '0.00' %}
+                        <div class="text-center mb-4 p-3 bg-light rounded">
+                            <small class="text-muted d-block mb-2">Montant total</small>
+                            <h2 class="text-primary mb-2">{{ montantTotal }} DT</h2>
+                            {% if detailsCalcul %}
+                                <small class="text-muted">
+                                    {{ detailsCalcul.duration }} {{ detailsCalcul.unitText }} × {{ detailsCalcul.montantLocation }} DT/{{ detailsCalcul.uniteLocation }}
+                                </small>
+                            {% endif %}
+                        </div>
+                        {% elseif reservation.objet and reservation.objet.montantLocation %}
+                        <div class="text-center mb-4">
+                            <h3 class="text-primary">{{ reservation.objet.montantLocation }} DT</h3>
+                            {% if reservation.objet.uniteLocation %}
+                                <small class="text-muted">/ {{ reservation.objet.uniteLocation }}</small>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <hr>
+                        
+                        <div class="mb-2">
+                            <small class="text-muted">Date de début</small>
+                            <p class="mb-0">{{ reservation.dateDebut ? reservation.dateDebut|date('d/m/Y') : 'N/A' }}
+                                {% if reservation.heureDebut %} à {{ reservation.heureDebut|date('H:i') }}{% endif %}
+                            </p>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <small class="text-muted">Date de fin</small>
+                            <p class="mb-0">{{ reservation.dateFin ? reservation.dateFin|date('d/m/Y') : 'N/A' }}
+                                {% if reservation.heureFin %} à {{ reservation.heureFin|date('H:i') }}{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panneau droit : Formulaire de paiement -->
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-body">
+                        <h4 class="card-title mb-4">Méthode de paiement</h4>
+                        
+                        {{ form_start(form, {'attr': {'id': 'payment-form', 'novalidate': 'novalidate'}}) }}
+                        
+                        <!-- Radio buttons pour le type de paiement -->
+                        <div class="mb-4">
+                            {{ form_label(form.typePaiement, 'Choisissez votre méthode de paiement', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            <div class="payment-type-radio">
+                                {{ form_widget(form.typePaiement) }}
+                            </div>
+                            <div class="text-danger">{{ form_errors(form.typePaiement) }}</div>
+                        </div>
+
+                        <!-- Champs pour carte bancaire -->
+                        <div id="fields-carte" class="payment-fields" style="display: none;">
+                            <div class="mb-3">
+                                <label class="form-label">Informations de la carte</label>
+                                {{ form_widget(form.numeroCarte, {'attr': {'class': 'form-control payment-field payment-field-carte', 'placeholder': '1234 1234 1234 1234', 'maxlength': '19', 'id': 'numeroCarte'}}) }}
+                                <div class="text-danger">{{ form_errors(form.numeroCarte) }}</div>
+                                <div class="card-logos">
+                                    <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/visa.svg" class="card-logo" alt="Visa">
+                                    <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/mastercard.svg" class="card-logo" alt="Mastercard">
+                                    <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/americanexpress.svg" class="card-logo" alt="American Express">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Date d'expiration (MM/AA)</label>
+                                    {{ form_widget(form.dateExpiration, {'attr': {'class': 'form-control payment-field payment-field-carte', 'placeholder': 'MM/AA', 'maxlength': '5', 'id': 'dateExpiration'}}) }}
+                                    <div class="text-danger">{{ form_errors(form.dateExpiration) }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">CVC</label>
+                                    {{ form_widget(form.cvc, {'attr': {'class': 'form-control payment-field payment-field-carte', 'placeholder': '123', 'maxlength': '4', 'id': 'cvc'}}) }}
+                                    <div class="text-danger">{{ form_errors(form.cvc) }}</div>
+                                    <small class="text-muted">3 chiffres au dos de votre carte</small>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Nom du titulaire de la carte</label>
+                                {{ form_widget(form.nomTitulaire, {'attr': {'class': 'form-control payment-field payment-field-carte', 'placeholder': 'Nom complet', 'id': 'nomTitulaire'}}) }}
+                                <div class="text-danger">{{ form_errors(form.nomTitulaire) }}</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Pays ou région</label>
+                                {{ form_widget(form.pays, {'attr': {'class': 'form-control payment-field payment-field-carte', 'value': 'Tunisie', 'id': 'pays'}}) }}
+                                <div class="text-danger">{{ form_errors(form.pays) }}</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="saveInfo">
+                                    <label class="form-check-label" for="saveInfo">
+                                        Enregistrer mes informations pour régler plus rapidement
+                                    </label>
+                                </div>
+                                <small class="text-muted">Réglez vos achats de façon sécurisée sur ce site et partout où Link est accepté.</small>
+                            </div>
+                        </div>
+
+                        <!-- Message pour espèces -->
+                        <div id="fields-especes" class="payment-fields" style="display: none;">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> Le paiement en espèces se fera lors de la remise de l'objet.
+                            </div>
+                        </div>
+
+                        {% if app.flashes.error is defined %}
+                            {% for message in app.flashes('error') %}
+                                <div class="alert alert-danger mt-3">
+                                    <i class="fas fa-exclamation-circle"></i> {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        {% if app.flashes.success is defined %}
+                            {% for message in app.flashes('success') %}
+                                <div class="alert alert-success mt-3">
+                                    <i class="fas fa-check-circle"></i> {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-credit-card"></i> Payer
+                            </button>
+                            <a href="{{ path('home') }}#reservations" class="btn btn-secondary btn-lg w-100 mt-2">
+                                <i class="fas fa-times"></i> Annuler
+                            </a>
+                        </div>
+
+                        {{ form_end(form) }}
+                        
+                        <div class="text-center mt-3">
+                            <small class="text-muted">Propulsé par <strong>EcoShare</strong></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentTypeRadios = document.querySelectorAll('input[name="paiement[typePaiement]"]');
+    const paymentFields = document.querySelectorAll('.payment-fields');
+    
+    function showFieldsForType(type) {
+        // Masquer tous les champs
+        paymentFields.forEach(field => {
+            field.style.display = 'none';
+        });
+        
+        // Afficher les champs correspondants
+        const targetField = document.getElementById('fields-' + type);
+        if (targetField) {
+            targetField.style.display = 'block';
+        }
+        
+        // Afficher/masquer les champs individuels
+        const allFields = document.querySelectorAll('.payment-field');
+        allFields.forEach(field => {
+            if (field.classList.contains('payment-field-' + type)) {
+                field.style.display = 'block';
+            } else {
+                field.style.display = 'none';
+            }
+        });
+    }
+    
+    // Écouter les changements de type de paiement
+    paymentTypeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            showFieldsForType(this.value);
+        });
+    });
+    
+    // Afficher les champs pour le type sélectionné par défaut
+    const selectedType = document.querySelector('input[name="paiement[typePaiement]"]:checked');
+    if (selectedType) {
+        showFieldsForType(selectedType.value);
+    }
+    
+    // Formatage du numéro de carte
+    const numeroCarte = document.getElementById('numeroCarte');
+    if (numeroCarte) {
+        numeroCarte.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+    }
+    
+    // Formatage de la date d'expiration
+    const dateExpiration = document.getElementById('dateExpiration');
+    if (dateExpiration) {
+        dateExpiration.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+    }
+});
+</script>
+{% endblock %}

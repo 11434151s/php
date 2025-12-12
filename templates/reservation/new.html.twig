@@ -1,0 +1,242 @@
+{% extends 'user/base_user.html.twig' %}
+
+{% block title %}Réserver un Objet - EcoShare{% endblock %}
+
+{% block body %}
+<nav class="navbar navbar-expand-lg bg-secondary text-uppercase fixed-top" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('home') }}">EcoShare</a>
+        <button class="navbar-toggler text-uppercase font-weight-bold bg-primary text-white rounded"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarResponsive"
+                aria-controls="navbarResponsive"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            Menu
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="{{ path('home') }}#objects">Objets</a>
+                </li>
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="{{ path('home') }}#reservations">Mes réservations</a>
+                </li>
+    </ul>
+        </div>
+          </div>
+</nav>
+
+<section class="page-section" style="padding-top: 100px;">
+    <div class="container">
+        <h2 class="page-section-heading text-center text-uppercase text-secondary mb-4">Réserver un objet</h2>
+        <div class="divider-custom">
+            <div class="divider-custom-line"></div>
+            <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
+            <div class="divider-custom-line"></div>
+        </div>
+
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-body">
+                        {{ form_start(form, {'attr': {'class': 'form-horizontal', 'novalidate': 'novalidate'}}) }}
+
+                        <div class="form-group mb-3">
+                            {{ form_label(form.objet, 'Objet', {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.objet, {'attr': {'class': 'form-control'}}) }}
+                            <div class="text-danger">{{ form_errors(form.objet) }}</div>
+          </div>
+
+                        <div class="form-group mb-3">
+                            {{ form_label(form.DateDebut, 'Date Début', {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.DateDebut, {'attr': {'class': 'form-control'}}) }}
+                            <div class="text-danger">{{ form_errors(form.DateDebut) }}</div>
+        </div>
+
+                        <div class="form-group mb-3">
+                            {{ form_label(form.HeureDebut, 'Heure Début', {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.HeureDebut, {'attr': {'class': 'form-control'}}) }}
+                            <div class="text-danger">{{ form_errors(form.HeureDebut) }}</div>
+          </div>
+
+                        <div class="form-group mb-3">
+                            {{ form_label(form.DateFin, 'Date Fin', {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.DateFin, {'attr': {'class': 'form-control'}}) }}
+                            <div class="text-danger">{{ form_errors(form.DateFin) }}</div>
+        </div>
+
+                        <div class="form-group mb-3">
+                            {{ form_label(form.HeureFin, 'Heure Fin', {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.HeureFin, {'attr': {'class': 'form-control'}}) }}
+                            <div class="text-danger">{{ form_errors(form.HeureFin) }}</div>
+          </div>
+
+                        
+
+                        {% if objet and objet.montantLocation %}
+                        <div class="alert alert-info mt-4" id="price-calculation" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>Prix de location :</strong>
+                                    <span id="calculated-price" class="h4 text-primary ms-2">0.00 DT</span>
+                                    <small class="text-muted d-block mt-1" id="price-details"></small>
+                                </div>
+          </div>
+        </div>
+                        {% endif %}
+
+                        <div class="form-group text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-calendar-check"></i> Créer la réservation
+                            </button>
+                            <a href="{{ path('home') }}#objects" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Annuler
+                            </a>
+                        </div>
+
+        {{ form_end(form) }}
+      </div>
+    </div>
+  </div>
+</div>
+    </div>
+</section>
+
+{% if objet and objet.montantLocation %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Données initiales de l'objet
+    const initialMontantLocation = {{ objet.montantLocation }};
+    const initialUniteLocation = '{{ objet.uniteLocation }}';
+    
+    const objetSelect = document.querySelector('select[name="reservation1[objet]"]');
+    const dateDebutInput = document.querySelector('input[name="reservation1[DateDebut]"]');
+    const heureDebutInput = document.querySelector('input[name="reservation1[HeureDebut]"]');
+    const dateFinInput = document.querySelector('input[name="reservation1[DateFin]"]');
+    const heureFinInput = document.querySelector('input[name="reservation1[HeureFin]"]');
+    const priceCalculation = document.getElementById('price-calculation');
+    const calculatedPrice = document.getElementById('calculated-price');
+    const priceDetails = document.getElementById('price-details');
+    
+    // Données des objets (sera rempli via une requête AJAX si nécessaire)
+    // Pour l'instant, on utilise les données initiales
+    let currentMontantLocation = initialMontantLocation;
+    let currentUniteLocation = initialUniteLocation;
+    
+    // Si l'objet peut être changé, on devrait charger les données via AJAX
+    // Pour simplifier, on garde les valeurs initiales
+    if (objetSelect) {
+        objetSelect.addEventListener('change', function() {
+            // Si l'objet change, on devrait recharger les données
+            // Pour l'instant, on garde les valeurs initiales
+            calculatePrice();
+        });
+    }
+    
+    function calculatePrice() {
+        if (!dateDebutInput || !heureDebutInput || !dateFinInput || !heureFinInput) {
+            return;
+        }
+        
+        const dateDebut = dateDebutInput.value;
+        const heureDebut = heureDebutInput.value;
+        const dateFin = dateFinInput.value;
+        const heureFin = heureFinInput.value;
+        
+        if (!dateDebut || !heureDebut || !dateFin || !heureFin) {
+            if (priceCalculation) priceCalculation.style.display = 'none';
+            return;
+        }
+        
+        // Créer les objets Date avec date et heure
+        const startDateTime = new Date(dateDebut + 'T' + heureDebut);
+        const endDateTime = new Date(dateFin + 'T' + heureFin);
+        
+        if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime())) {
+            if (priceCalculation) priceCalculation.style.display = 'none';
+            return;
+        }
+        
+        if (endDateTime <= startDateTime) {
+            if (priceCalculation) priceCalculation.style.display = 'none';
+            return;
+        }
+        
+        // Calculer la durée en millisecondes
+        const diffMs = endDateTime - startDateTime;
+        
+        let duration = 0;
+        let unitText = '';
+        let totalPrice = 0;
+        
+        switch(currentUniteLocation) {
+            case 'heure':
+                duration = diffMs / (1000 * 60 * 60); // Convertir en heures
+                duration = Math.ceil(duration); // Arrondir au supérieur
+                unitText = duration === 1 ? 'heure' : 'heures';
+                totalPrice = duration * currentMontantLocation;
+                break;
+            case 'jour':
+                duration = diffMs / (1000 * 60 * 60 * 24); // Convertir en jours
+                duration = Math.ceil(duration); // Arrondir au supérieur
+                unitText = duration === 1 ? 'jour' : 'jours';
+                totalPrice = duration * currentMontantLocation;
+                break;
+            case 'semaine':
+                duration = diffMs / (1000 * 60 * 60 * 24 * 7); // Convertir en semaines
+                duration = Math.ceil(duration); // Arrondir au supérieur
+                unitText = duration === 1 ? 'semaine' : 'semaines';
+                totalPrice = duration * currentMontantLocation;
+                break;
+            case 'mois':
+                // Approximation : 30 jours par mois
+                duration = diffMs / (1000 * 60 * 60 * 24 * 30);
+                duration = Math.ceil(duration);
+                unitText = duration === 1 ? 'mois' : 'mois';
+                totalPrice = duration * currentMontantLocation;
+                break;
+            case 'an':
+                // Approximation : 365 jours par an
+                duration = diffMs / (1000 * 60 * 60 * 24 * 365);
+                duration = Math.ceil(duration);
+                unitText = duration === 1 ? 'an' : 'ans';
+                totalPrice = duration * currentMontantLocation;
+                break;
+            default:
+                if (priceCalculation) priceCalculation.style.display = 'none';
+                return;
+        }
+        
+        // Afficher le prix calculé
+        if (calculatedPrice) calculatedPrice.textContent = totalPrice.toFixed(2) + ' DT';
+        if (priceDetails) priceDetails.textContent = `${duration} ${unitText} × ${currentMontantLocation} DT/${currentUniteLocation}`;
+        if (priceCalculation) priceCalculation.style.display = 'block';
+    }
+    
+    // Écouter les changements sur tous les champs
+    if (dateDebutInput) {
+        dateDebutInput.addEventListener('change', calculatePrice);
+        dateDebutInput.addEventListener('input', calculatePrice);
+    }
+    if (heureDebutInput) {
+        heureDebutInput.addEventListener('change', calculatePrice);
+        heureDebutInput.addEventListener('input', calculatePrice);
+    }
+    if (dateFinInput) {
+        dateFinInput.addEventListener('change', calculatePrice);
+        dateFinInput.addEventListener('input', calculatePrice);
+    }
+    if (heureFinInput) {
+        heureFinInput.addEventListener('change', calculatePrice);
+        heureFinInput.addEventListener('input', calculatePrice);
+    }
+    
+    // Calculer au chargement si les champs sont déjà remplis
+    calculatePrice();
+});
+</script>
+{% endif %}
+{% endblock %}

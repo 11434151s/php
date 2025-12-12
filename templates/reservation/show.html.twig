@@ -1,0 +1,74 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Détails de la Réservation{% endblock %}
+
+{% block admin_content %}
+<div class="x_panel">
+  <div class="x_title">
+    <h2>📅 Réservation #{{ reservation.id }}</h2>
+    <ul class="nav navbar-right panel_toolbox">
+      <li><a class="collapse-link"><i class="fa fa-chevron-up"></i></a></li>
+    </ul>
+    <div class="clearfix"></div>
+  </div>
+  <div class="x_content">
+    <div class="row">
+      <div class="col-md-8">
+        <table class="table table-striped">
+          <tr>
+            <td><strong>ID</strong></td>
+            <td>{{ reservation.id }}</td>
+          </tr>
+          <tr>
+            <td><strong>Objet</strong></td>
+            <td>{{ reservation.objet ? reservation.objet.titre : 'N/A' }}</td>
+          </tr>
+          <tr>
+            <td><strong>Date Début</strong></td>
+            <td>{{ reservation.dateDebut ? reservation.dateDebut|date('d/m/Y H:i') : 'N/A' }}</td>
+          </tr>
+          <tr>
+            <td><strong>Date Fin</strong></td>
+            <td>{{ reservation.dateFin ? reservation.dateFin|date('d/m/Y H:i') : 'N/A' }}</td>
+          </tr>
+          <tr>
+            <td><strong>Statut</strong></td>
+            <td>
+              {% if reservation.statut == 'Confirmée' %}
+                <span class="badge badge-success">{{ reservation.statut }}</span>
+              {% elseif reservation.statut == 'En attente' %}
+                <span class="badge badge-warning">{{ reservation.statut }}</span>
+              {% elseif reservation.statut == 'Annulée' %}
+                <span class="badge badge-danger">{{ reservation.statut }}</span>
+              {% else %}
+                <span class="badge badge-secondary">{{ reservation.statut }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Date Réservation</strong></td>
+            <td>{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y H:i') : 'N/A' }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <hr>
+    <div class="row">
+      <div class="col-sm-12">
+        <a href="{{ path('app_reservation_edit', {'id': reservation.id}) }}" class="btn btn-warning">
+          <i class="fa fa-edit"></i> Éditer
+        </a>
+        <form method="post" action="{{ path('app_reservation_delete', {'id': reservation.id}) }}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr?');">
+          <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ reservation.id) }}">
+          <button type="submit" class="btn btn-danger">
+            <i class="fa fa-trash"></i> Supprimer
+          </button>
+        </form>
+        <a href="{{ path('app_reservation_index') }}" class="btn btn-secondary">
+          <i class="fa fa-arrow-left"></i> Retour
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

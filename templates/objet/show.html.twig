@@ -1,0 +1,110 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Détails de l'Objet{% endblock %}
+
+{% block admin_content %}
+<div class="x_panel">
+  <div class="x_title">
+    <h2>📦 {{ objet.titre }}</h2>
+    <ul class="nav navbar-right panel_toolbox">
+      <li><a class="collapse-link"><i class="fa fa-chevron-up"></i></a></li>
+    </ul>
+    <div class="clearfix"></div>
+  </div>
+  <div class="x_content">
+    <div class="row" style="display: flex; align-items: stretch;">
+      <div class="col-md-8">
+        <table class="table table-striped" style="height: 100%;">
+          <tr>
+            <td><strong>Titre</strong></td>
+            <td>{{ objet.titre }}</td>
+          </tr>
+          <tr>
+            <td><strong>Description</strong></td>
+            <td>{{ objet.description }}</td>
+          </tr>
+          <tr>
+            <td><strong>Catégorie</strong></td>
+            <td><span class="badge badge-primary">{{ objet.categorie }}</span></td>
+          </tr>
+          <tr>
+            <td><strong>État</strong></td>
+            <td>{{ objet.etat }}</td>
+          </tr>
+          <tr>
+            <td><strong>Type</strong></td>
+            <td>{{ objet.type }}</td>
+          </tr>
+          <tr>
+            <td><strong>Statut</strong></td>
+            <td>
+              {% if objet.statut == 'En attente' %}
+                <span class="badge badge-warning">{{ objet.statut }}</span>
+              {% elseif objet.statut == 'Disponible' %}
+                <span class="badge badge-success">{{ objet.statut }}</span>
+              {% elseif objet.statut == 'Indisponible' %}
+                <span class="badge badge-secondary">{{ objet.statut }}</span>
+              {% else %}
+                <span class="badge badge-default">{{ objet.statut }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Date Publication</strong></td>
+            <td>{{ objet.datePublication ? objet.datePublication|date('d/m/Y H:i') : 'N/A' }}</td>
+          </tr>
+          {% if objet.montantLocation %}
+          <tr>
+            <td><strong>Montant de location</strong></td>
+            <td>{{ objet.montantLocation }} DT {{ objet.uniteLocation ? ('/' ~ objet.uniteLocation) : '' }}</td>
+          </tr>
+          {% endif %}
+        </table>
+      </div>
+      <div class="col-md-4">
+        {% if objet.image %}
+          {% if objet.image == 'placeholder.svg' %}
+            <div class="thumbnail text-center" style="height: 100%; display: flex; flex-direction: column;">
+              <img src="{{ asset('images/placeholder.svg') }}" alt="{{ objet.titre }}" class="img-responsive" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex: 1;">
+              <div class="caption">
+                <p class="text-muted">Image placeholder</p>
+              </div>
+            </div>
+          {% else %}
+            <div class="thumbnail text-center" style="height: 100%; display: flex; flex-direction: column;">
+              <img src="{{ asset('uploads/objets/' ~ objet.image) }}" alt="{{ objet.titre }}" class="img-responsive" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex: 1;" onerror="this.src='{{ asset('images/placeholder.svg') }}'">
+              <div class="caption">
+                <p class="text-muted">Image de l'objet</p>
+              </div>
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="thumbnail text-center" style="height: 100%; display: flex; flex-direction: column;">
+            <img src="{{ asset('images/placeholder.svg') }}" alt="Pas d'image" class="img-responsive" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex: 1;">
+            <div class="caption">
+              <p class="text-muted">Aucune image disponible</p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <hr>
+    <div class="row">
+      <div class="col-sm-12">
+        <a href="{{ path('app_objet_edit', {'id': objet.id}) }}" class="btn btn-warning">
+          <i class="fa fa-edit"></i> Éditer
+        </a>
+        <form method="post" action="{{ path('app_objet_delete', {'id': objet.id}) }}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr?');">
+          <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ objet.id) }}">
+          <button type="submit" class="btn btn-danger">
+            <i class="fa fa-trash"></i> Supprimer
+          </button>
+        </form>
+        <a href="{{ path('app_objet_index') }}" class="btn btn-secondary">
+          <i class="fa fa-arrow-left"></i> Retour
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

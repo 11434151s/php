@@ -1,0 +1,106 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Ajouter un Objet{% endblock %}
+
+{% block admin_content %}
+<div class="x_panel">
+  <div class="x_title">
+    <h2>➕ Ajouter un nouvel Objet</h2>
+    <ul class="nav navbar-right panel_toolbox">
+      <li><a class="collapse-link"><i class="fa fa-chevron-up"></i></a></li>
+    </ul>
+    <div class="clearfix"></div>
+  </div>
+  <div class="x_content">
+    <div class="row">
+      <div class="col-md-8">
+        {{ form_start(form, {'attr': {'class': 'form-horizontal form-label-left', 'enctype': 'multipart/form-data', 'novalidate': 'novalidate'}}) }}
+          
+          <div class="form-group">
+            {{ form_label(form.Titre, 'Titre', {'label_attr': {'class': 'control-label col-md-3'}}) }}
+            <div class="col-md-9">
+              {{ form_widget(form.Titre, {'attr': {'class': 'form-control', 'placeholder': 'Titre de l\'objet'}}) }}
+              <div class="text-danger">{{ form_errors(form.Titre) }}</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            {{ form_label(form.Description, 'Description', {'label_attr': {'class': 'control-label col-md-3'}}) }}
+            <div class="col-md-9">
+              {{ form_widget(form.Description, {'attr': {'class': 'form-control', 'placeholder': 'Description détaillée', 'rows': 4}}) }}
+              <div class="text-danger">{{ form_errors(form.Description) }}</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            {{ form_label(form.Categorie, 'Catégorie', {'label_attr': {'class': 'control-label col-md-3'}}) }}
+            <div class="col-md-9">
+              {{ form_widget(form.Categorie, {'attr': {'class': 'form-control'}}) }}
+              <div class="text-danger">{{ form_errors(form.Categorie) }}</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            {{ form_label(form.Etat, 'État', {'label_attr': {'class': 'control-label col-md-3'}}) }}
+            <div class="col-md-9">
+              {{ form_widget(form.Etat, {'attr': {'class': 'form-control'}}) }}
+              <div class="text-danger">{{ form_errors(form.Etat) }}</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            {{ form_label(form.Type, 'Type', {'label_attr': {'class': 'control-label col-md-3'}}) }}
+            <div class="col-md-9">
+              {{ form_widget(form.Type, {'attr': {'class': 'form-control', 'placeholder': 'Ex: Outil'}}) }}
+              <div class="text-danger">{{ form_errors(form.Type) }}</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            {{ form_label(form.Image, 'Image', {'label_attr': {'class': 'control-label col-md-3'}}) }}
+            <div class="col-md-9">
+              {{ form_widget(form.Image, {'attr': {'class': 'form-control', 'accept': 'image/*'}}) }}
+              <small class="form-text text-muted">Formats acceptés : JPEG, PNG, GIF, WebP (max 5Mo)</small>
+              <div class="text-danger">{{ form_errors(form.Image) }}</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            {{ form_label(form.MontantLocation, 'Montant de location', {'label_attr': {'class': 'control-label col-md-3'}}) }}
+            <div class="col-md-9">
+              {{ form_widget(form.MontantLocation, {'attr': {'class': 'form-control'}}) }}
+              <div class="text-danger">{{ form_errors(form.MontantLocation) }}</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            {{ form_label(form.UniteLocation, 'Unité de location', {'label_attr': {'class': 'control-label col-md-3'}}) }}
+            <div class="col-md-9">
+              {{ form_widget(form.UniteLocation, {'attr': {'class': 'form-control'}}) }}
+              <div class="text-danger">{{ form_errors(form.UniteLocation) }}</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            {{ form_label(form.Statut, 'Statut', {'label_attr': {'class': 'control-label col-md-3'}}) }}
+            <div class="col-md-9">
+              {{ form_widget(form.Statut, {'attr': {'class': 'form-control'}}) }}
+              <div class="text-danger">{{ form_errors(form.Statut) }}</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="col-md-9 col-md-offset-3">
+              <button type="submit" class="btn btn-primary">
+                <i class="fa fa-save"></i> Créer l'objet
+              </button>
+              <a href="{{ path('app_objet_index') }}" class="btn btn-secondary">Annuler</a>
+            </div>
+          </div>
+
+        {{ form_end(form) }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

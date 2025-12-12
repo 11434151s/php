@@ -1,0 +1,96 @@
+{% extends 'user/base_user.html.twig' %}
+
+{% block title %}{{ objet.titre }} - EcoShare{% endblock %}
+
+{% block body %}
+<nav class="navbar navbar-expand-lg bg-secondary text-uppercase fixed-top" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('home') }}">EcoShare</a>
+        <button class="navbar-toggler text-uppercase font-weight-bold bg-primary text-white rounded"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarResponsive"
+                aria-controls="navbarResponsive"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            Menu
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="{{ path('home') }}#objects">Objets</a>
+                </li>
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="{{ path('home') }}#reservations">Mes réservations</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<section class="page-section" style="padding-top: 100px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="page-section-heading text-center text-uppercase text-secondary mb-4">{{ objet.titre }}</h2>
+                <div class="divider-custom">
+                    <div class="divider-custom-line"></div>
+                    <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
+                    <div class="divider-custom-line"></div>
+                </div>
+                
+                <div class="row mt-5">
+                    <div class="col-md-6 mb-4">
+                        {% if objet.image %}
+                            {% if objet.image == 'placeholder.svg' %}
+                                <img src="{{ asset('images/placeholder.svg') }}" class="img-fluid rounded shadow" alt="{{ objet.titre }}">
+                            {% else %}
+                                <img src="{{ asset('uploads/objets/' ~ objet.image) }}" class="img-fluid rounded shadow" alt="{{ objet.titre }}" onerror="this.src='{{ asset('images/placeholder.svg') }}'">
+                            {% endif %}
+                        {% else %}
+                            <img src="{{ asset('images/placeholder.svg') }}" class="img-fluid rounded shadow" alt="Pas d'image">
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h4>Description</h4>
+                        <p>{{ objet.description }}</p>
+                        
+                        <div class="mb-3">
+                            <strong>Catégorie:</strong> <span class="badge badge-primary">{{ objet.categorie }}</span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong>État:</strong> {{ objet.etat }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong>Type:</strong> {{ objet.type }}
+                        </div>
+                        
+                        {% if objet.montantLocation %}
+                        <div class="mb-3">
+                            <strong>Prix de location:</strong> 
+                            <span class="text-primary h5">{{ objet.montantLocation }} DT</span>
+                            {% if objet.uniteLocation %}
+                                <small class="text-muted">/ {{ objet.uniteLocation }}</small>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mt-4">
+                            <a href="{{ path('app_reservation_new', {'objet_id': objet.id}) }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-calendar-check"></i> Réserver cet objet
+                            </a>
+                            <a href="{{ path('home') }}#objects" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left"></i> Retour
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

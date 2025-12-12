@@ -1,0 +1,132 @@
+{# Admin layout using Gentelella assets under /public/admin #}
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>{% block title %}EcoShare — Admin{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="{{ asset('admin/vendors/bootstrap/dist/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('admin/vendors/font-awesome/css/font-awesome.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('admin/vendors/nprogress/nprogress.css') }}" rel="stylesheet">
+    <link href="{{ asset('admin/build/css/custom.min.css') }}" rel="stylesheet">
+    <style>
+      .form-group ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        margin-top: 0.25rem;
+      }
+      .form-group ul li {
+        color: #dc3545 !important;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+      }
+      .form-group .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+      }
+    </style>
+    {% block stylesheets %}{% endblock %}
+  </head>
+  <body class="nav-md">
+    <div class="container body">
+      <div class="main_container">
+        <div class="col-md-3 left_col menu_fixed">
+          <div class="left_col scroll-view">
+            <div class="navbar nav_title" style="border: 0;">
+              <a href="{{ path('home') }}" class="site_title"><i class="fa fa-paw"></i> <span>EcoShare</span></a>
+            </div>
+            <div class="clearfix"></div>
+            <br />
+            <div id="sidebar-menu" class="main_menu_side hidden-print main_menu">
+              <div class="menu_section">
+                <h3>EcoShare</h3>
+                <ul class="nav side-menu">
+                  <li>
+                    <a href="{{ path('admin_dashboard') }}"><i class="fa fa-tachometer"></i> Dashboard</a>
+                  </li>
+                  <li>
+                    <a><i class="fa fa-users"></i> Users <span class="fa fa-chevron-down"></span></a>
+                    <ul class="nav child_menu">
+                      <li><a href="#">All Users</a></li>
+                    </ul>
+                  </li>
+                  <li>
+                    <a><i class="fa fa-archive"></i> Objects <span class="fa fa-chevron-down"></span></a>
+                    <ul class="nav child_menu">
+                      <li><a href="{{ path('app_objet_index') }}">All Objects</a></li>
+                      <li><a href="{{ path('app_reservation_index') }}">Reservations</a></li>
+                    </ul>
+                  </li>
+                  <li>
+                    <a><i class="fa fa-comments"></i> Reviews &amp; Reports <span class="fa fa-chevron-down"></span></a>
+                    <ul class="nav child_menu">
+                      <li><a href="#">Reviews</a></li>
+                      <li><a href="#">Complaints</a></li>a
+                    </ul>
+                  </li>
+                  <li>
+                    <a><i class="fa fa-calendar"></i> Events <span class="fa fa-chevron-down"></span></a>
+                    <ul class="nav child_menu">
+                      <li><a href="#">All Events</a></li>
+                    </ul>
+                  </li>
+                  <li>
+                    <a><i class="fa fa-handshake-o"></i> Sponsors &amp; Ads <span class="fa fa-chevron-down"></span></a>
+                    <ul class="nav child_menu">
+                      <li><a href="#">Sponsors / Partners / Ads</a></li>
+                    </ul>
+                  </li>
+                  <li>
+                    <a href="#"><i class="fa fa-bar-chart"></i> Statistics</a>
+                  </li>
+                  <li>
+                    <a href="#"><i class="fa fa-cog"></i> Settings</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="top_nav">
+          <div class="nav_menu">
+            <div class="nav toggle">
+              <a id="menu_toggle"><i class="fa fa-bars"></i></a>
+            </div>
+            <nav class="nav navbar-nav">
+              <ul class=" navbar-right">
+                <li class="nav-item">
+                  <span class="nav-link">Admin</span>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+        <div class="right_col" role="main">
+          {% block admin_content %}{% endblock %}
+        </div>
+        <footer>
+          <div class="pull-right">
+            EcoShare Admin — basé sur Gentelella (light)
+          </div>
+          <div class="clearfix"></div>
+        </footer>
+      </div>
+    </div>
+
+    <script src="{{ asset('admin/vendors/jquery/dist/jquery.min.js') }}"></script>
+    <script src="{{ asset('admin/vendors/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('admin/vendors/fastclick/lib/fastclick.js') }}"></script>
+    <script src="{{ asset('admin/vendors/nprogress/nprogress.js') }}"></script>
+    <script src="{{ asset('admin/build/js/custom.min.js') }}"></script>
+    
+    {# Chatbot Widget #}
+    <link rel="stylesheet" href="{{ asset('assets/css/chatbot.css') }}">
+    <script src="{{ asset('assets/js/chatbot.js') }}" defer></script>
+    
+    {% block javascripts %}{% endblock %}
+  </body>
+</html>

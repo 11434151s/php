@@ -1,0 +1,147 @@
+{% extends 'user/base_user.html.twig' %}
+
+{% block title %}Confirmation de Réservation - EcoShare{% endblock %}
+
+{% block body %}
+<nav class="navbar navbar-expand-lg bg-secondary text-uppercase fixed-top" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('home') }}">EcoShare</a>
+        <button class="navbar-toggler text-uppercase font-weight-bold bg-primary text-white rounded"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarResponsive"
+                aria-controls="navbarResponsive"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            Menu
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="{{ path('home') }}#objects">Objets</a>
+                </li>
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="{{ path('home') }}#reservations">Mes réservations</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<section class="page-section" style="padding-top: 100px;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="text-center mb-5">
+                    {% if reservation.statut == 'Confirmé' %}
+                        <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                        <h2 class="page-section-heading text-uppercase text-secondary mt-3">Réservation confirmée !</h2>
+                    {% elseif reservation.statut == 'En attente' %}
+                        <i class="fas fa-clock text-warning" style="font-size: 4rem;"></i>
+                        <h2 class="page-section-heading text-uppercase text-secondary mt-3">Réservation en attente</h2>
+                        <p class="text-muted mt-2">Votre paiement a été effectué avec succès. La réservation est en attente de confirmation par l'administrateur.</p>
+                    {% else %}
+                        <i class="fas fa-info-circle text-info" style="font-size: 4rem;"></i>
+                        <h2 class="page-section-heading text-uppercase text-secondary mt-3">Réservation</h2>
+                    {% endif %}
+                    <div class="divider-custom">
+                        <div class="divider-custom-line"></div>
+                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
+                        <div class="divider-custom-line"></div>
+                    </div>
+                </div>
+
+                <div class="card shadow mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title mb-4">Détails de votre réservation</h4>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Objet:</strong></div>
+                            <div class="col-md-8">{{ reservation.objet ? reservation.objet.titre : 'N/A' }}</div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Date de début:</strong></div>
+                            <div class="col-md-8">{{ reservation.dateDebut ? reservation.dateDebut|date('d/m/Y') : 'N/A' }} 
+                                {% if reservation.heureDebut %}{{ reservation.heureDebut|date('H:i') }}{% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Date de fin:</strong></div>
+                            <div class="col-md-8">{{ reservation.dateFin ? reservation.dateFin|date('d/m/Y') : 'N/A' }}
+                                {% if reservation.heureFin %}{{ reservation.heureFin|date('H:i') }}{% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Statut:</strong></div>
+                            <div class="col-md-8">
+                                {% if reservation.statut == 'Confirmé' %}
+                                    <span class="badge badge-success">{{ reservation.statut }}</span>
+                                {% elseif reservation.statut == 'En attente' %}
+                                    <span class="badge badge-warning">{{ reservation.statut }}</span>
+                                {% elseif reservation.statut == 'Refusé' %}
+                                    <span class="badge badge-danger">{{ reservation.statut }}</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">{{ reservation.statut }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if montantTotal and montantTotal != '0.00' %}
+                <div class="card shadow mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Récapitulatif</h5>
+                        <div class="row mb-2">
+                            <div class="col-md-6"><strong>Durée:</strong></div>
+                            <div class="col-md-6">
+                                {% if detailsCalcul %}
+                                    {{ detailsCalcul.duration }} {{ detailsCalcul.unitText }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-6"><strong>Prix unitaire:</strong></div>
+                            <div class="col-md-6">
+                                {% if reservation.objet and reservation.objet.montantLocation %}
+                                    {{ reservation.objet.montantLocation }} DT/{{ reservation.objet.uniteLocation }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6"><strong class="h5">Montant total:</strong></div>
+                            <div class="col-md-6"><strong class="h4 text-primary">{{ montantTotal }} DT</strong></div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="text-center mt-4">
+                    <a href="{{ path('app_reservation_facture', {'id': reservation.id}) }}" class="btn btn-info btn-lg">
+                        <i class="fas fa-file-pdf"></i> Télécharger la facture
+                    </a>
+                    <a href="{{ path('app_reservation_payer', {'id': reservation.id}) }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-credit-card"></i> Payer la réservation
+                    </a>
+                    <a href="{{ path('home') }}#reservations" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-list"></i> Mes réservations
+                    </a>
+                    <a href="{{ path('home') }}#objects" class="btn btn-primary btn-lg">
+                        <i class="fas fa-home"></i> Retour à l'accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

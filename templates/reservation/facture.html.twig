@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Facture - Réservation #{{ reservation.id }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .header {
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #007bff;
+            margin: 0;
+            font-size: 24px;
+        }
+        .header-info {
+            margin-top: 10px;
+            font-size: 11px;
+            color: #666;
+        }
+        .company-info {
+            float: right;
+            text-align: right;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #007bff;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .info-table td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .info-table td:first-child {
+            font-weight: bold;
+            width: 30%;
+            color: #555;
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .items-table th {
+            background-color: #007bff;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-weight: bold;
+        }
+        .items-table td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .items-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .total-section {
+            margin-top: 20px;
+            text-align: right;
+        }
+        .total-row {
+            padding: 10px;
+            font-size: 14px;
+        }
+        .total-amount {
+            font-size: 18px;
+            font-weight: bold;
+            color: #007bff;
+            border-top: 2px solid #007bff;
+            padding-top: 10px;
+        }
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 10px;
+            color: #666;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .badge-success {
+            background-color: #28a745;
+            color: white;
+        }
+        .badge-warning {
+            background-color: #ffc107;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="company-info">
+            <strong>EcoShare</strong><br>
+            Plateforme de location d'objets<br>
+            Email: contact@ecoshare.tn<br>
+            Tél: +216 XX XXX XXX
+        </div>
+        <h1>FACTURE</h1>
+        <div class="header-info">
+            <strong>N° Facture:</strong> FACT-{{ reservation.id }}-{{ reservation.dateReservation|date('Y') }}<br>
+            <strong>Date d'émission:</strong> {{ "now"|date('d/m/Y à H:i') }}<br>
+            <strong>Réservation N°:</strong> {{ reservation.id }}
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Informations Client</div>
+        <table class="info-table">
+            <tr>
+                <td>Nom:</td>
+                <td>Client Général</td>
+            </tr>
+            <tr>
+                <td>Type:</td>
+                <td>Client Particulier</td>
+            </tr>
+            <tr>
+                <td>Contact:</td>
+                <td>Non spécifié</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Détails de la Réservation</div>
+        <table class="info-table">
+            <tr>
+                <td>Objet réservé:</td>
+                <td>{{ reservation.objet ? reservation.objet.titre : 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td>Catégorie:</td>
+                <td>{{ reservation.objet and reservation.objet.categorie ? reservation.objet.categorie : 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td>Date de début:</td>
+                <td>{{ reservation.dateDebut ? reservation.dateDebut|date('d/m/Y') : 'N/A' }} 
+                    {% if reservation.heureDebut %}à {{ reservation.heureDebut|date('H:i') }}{% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td>Date de fin:</td>
+                <td>{{ reservation.dateFin ? reservation.dateFin|date('d/m/Y') : 'N/A' }}
+                    {% if reservation.heureFin %}à {{ reservation.heureFin|date('H:i') }}{% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td>Durée:</td>
+                <td>
+                    {% if detailsCalcul %}
+                        {{ detailsCalcul.duration }} {{ detailsCalcul.unitText }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td>Statut:</td>
+                <td>
+                    {% if reservation.statut == 'Confirmé' %}
+                        <span class="badge badge-success">{{ reservation.statut }}</span>
+                    {% elseif reservation.statut == 'En attente' %}
+                        <span class="badge badge-warning">{{ reservation.statut }}</span>
+                    {% else %}
+                        {{ reservation.statut }}
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Détails de la Location</div>
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantité</th>
+                    <th>Prix unitaire</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        Location: {{ reservation.objet ? reservation.objet.titre : 'N/A' }}<br>
+                        <small style="color: #666;">
+                            {% if detailsCalcul %}
+                                {{ detailsCalcul.duration }} {{ detailsCalcul.unitText }} × {{ detailsCalcul.montantLocation }} DT/{{ detailsCalcul.uniteLocation }}
+                            {% else %}
+                                Location d'objet
+                            {% endif %}
+                        </small>
+                    </td>
+                    <td>
+                        {% if detailsCalcul %}
+                            {{ detailsCalcul.duration }} {{ detailsCalcul.unitText }}
+                        {% else %}
+                            1
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if reservation.objet and reservation.objet.montantLocation %}
+                            {{ reservation.objet.montantLocation }} DT/{{ reservation.objet.uniteLocation }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if montantTotal %}
+                            {{ montantTotal }} DT
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="total-section">
+        <div class="total-row">
+            <strong>Sous-total:</strong> 
+            {% if montantTotal %}
+                {{ montantTotal }} DT
+            {% else %}
+                N/A
+            {% endif %}
+        </div>
+        <div class="total-row">
+            <strong>TVA (0%):</strong> 0.00 DT
+        </div>
+        <div class="total-row total-amount">
+            <strong>TOTAL TTC:</strong> 
+            {% if montantTotal %}
+                {{ montantTotal }} DT
+            {% else %}
+                N/A
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="footer">
+        <p><strong>EcoShare</strong> - Plateforme de location d'objets</p>
+        <p>Merci de votre confiance !</p>
+    </div>
+</body>
+</html>
+

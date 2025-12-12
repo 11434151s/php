@@ -1,0 +1,280 @@
+{% extends 'user/base_user.html.twig' %}
+
+{% block title %}EcoShare — Plateforme éco-solidaire{% endblock %}
+
+{% block body %}
+<nav class="navbar navbar-expand-lg bg-secondary text-uppercase fixed-top" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="#page-top">EcoShare</a>
+        <button class="navbar-toggler text-uppercase font-weight-bold bg-primary text-white rounded"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarResponsive"
+                aria-controls="navbarResponsive"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            Menu
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="#objects">Objets</a>
+                </li>
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="#add-object">Proposer un objet</a>
+                </li>
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="#reservations">Mes réservations</a>
+                </li>
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="#feedback">Avis &amp; Réclamations</a>
+                </li>
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="#events">Événements</a>
+                </li>
+                <li class="nav-item mx-0 mx-lg-1">
+                    <a class="nav-link py-3 px-0 px-lg-3 rounded" href="#profile">Mon profil</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<header class="masthead bg-primary text-white text-center">
+    <div class="container d-flex align-items-center flex-column">
+        <h1 class="masthead-heading text-uppercase mb-0">EcoShare</h1>
+        <p class="masthead-subheading font-weight-light mb-0">
+            Donnez, prêtez et réutilisez des objets près de chez vous
+        </p>
+    </div>
+</header>
+
+<section class="page-section" id="objects">
+    <div class="container">
+        <h2 class="page-section-heading text-center text-uppercase text-secondary mb-0">
+            Objets disponibles
+        </h2>
+        <div class="divider-custom">
+            <div class="divider-custom-line"></div>
+            <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
+            <div class="divider-custom-line"></div>
+        </div>
+        <div class="mt-5">
+            {% if objets|length > 0 %}
+                <div id="carouselObjets" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% for objet in objets|batch(3) %}
+                            <div class="carousel-item {% if loop.first %}active{% endif %}">
+                                <div class="row justify-content-center">
+                                    {% for currentObjet in objet %}
+                                        <div class="col-md-4 mb-4">
+                                            <div class="card h-100 shadow-sm">
+                                                {% if currentObjet.image %}
+                                                    {% if currentObjet.image == 'placeholder.svg' %}
+                                                        <img src="{{ asset('images/placeholder.svg') }}" class="card-img-top" alt="{{ currentObjet.titre }}" style="height: 200px; object-fit: cover;">
+                                                    {% else %}
+                                                        <img src="{{ asset('uploads/objets/' ~ currentObjet.image) }}" class="card-img-top" alt="{{ currentObjet.titre }}" style="height: 200px; object-fit: cover;" onerror="this.src='{{ asset('images/placeholder.svg') }}'">
+                                                    {% endif %}
+                                                {% else %}
+                                                    <img src="{{ asset('images/placeholder.svg') }}" class="card-img-top" alt="Pas d'image" style="height: 200px; object-fit: cover;">
+                                                {% endif %}
+                                                <div class="card-body d-flex flex-column">
+                                                    <h5 class="card-title">{{ currentObjet.titre }}</h5>
+                                                    <p class="card-text text-muted">{{ currentObjet.description|slice(0, 100) }}{% if currentObjet.description|length > 100 %}...{% endif %}</p>
+                                                    {% if currentObjet.montantLocation %}
+                                                        <p class="card-text">
+                                                            <strong class="text-primary">{{ currentObjet.montantLocation }} DT</strong>
+                                                            {% if currentObjet.uniteLocation %}
+                                                                <small class="text-muted">/ {{ currentObjet.uniteLocation }}</small>
+                                                            {% endif %}
+                                                        </p>
+                                                    {% endif %}
+                                                    <div class="mt-auto">
+                                                        <a href="{{ path('app_objet_details_public', {'id': currentObjet.id}) }}" class="btn btn-primary w-100">
+                                                            <i class="fas fa-info-circle"></i> Voir les détails
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% set nbSlides = (objets|length / 3)|round(0, 'ceil') %}
+                    {% if nbSlides > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselObjets" data-bs-slide="prev" style="background-color: rgba(0,0,0,0.5); width: 50px; height: 50px; border-radius: 50%; top: 50%; transform: translateY(-50%); left: 10px; opacity: 1;">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Précédent</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselObjets" data-bs-slide="next" style="background-color: rgba(0,0,0,0.5); width: 50px; height: 50px; border-radius: 50%; top: 50%; transform: translateY(-50%); right: 10px; opacity: 1;">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Suivant</span>
+                        </button>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <p class="text-center text-muted">Aucun objet disponible pour le moment.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="page-section bg-light" id="add-object">
+    <div class="container">
+        <h2 class="page-section-heading text-center text-uppercase text-secondary mb-0">
+            Proposer un objet
+        </h2>
+        <p class="text-center mt-3">
+            Ici tu mettras le formulaire d'ajout d'objet (don ou prêt).
+        </p>
+    </div>
+</section>
+
+<section class="page-section" id="reservations">
+    <div class="container">
+        <h2 class="page-section-heading text-center text-uppercase text-secondary mb-0">
+            Mes réservations
+        </h2>
+        <div class="divider-custom">
+            <div class="divider-custom-line"></div>
+            <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
+            <div class="divider-custom-line"></div>
+        </div>
+        <div class="mt-5">
+            {% if reservations|length > 0 %}
+                <div id="carouselReservations" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% for reservation in reservations|batch(3) %}
+                            <div class="carousel-item {% if loop.first %}active{% endif %}">
+                                <div class="row justify-content-center">
+                                    {% for currentReservation in reservation %}
+                                        <div class="col-md-4 mb-4">
+                                            <div class="card h-100 shadow-sm">
+                                                {% if currentReservation.objet and currentReservation.objet.image %}
+                                                    {% if currentReservation.objet.image == 'placeholder.svg' %}
+                                                        <img src="{{ asset('images/placeholder.svg') }}" class="card-img-top" alt="{{ currentReservation.objet.titre }}" style="height: 200px; object-fit: cover;">
+                                                    {% else %}
+                                                        <img src="{{ asset('uploads/objets/' ~ currentReservation.objet.image) }}" class="card-img-top" alt="{{ currentReservation.objet.titre }}" style="height: 200px; object-fit: cover;" onerror="this.src='{{ asset('images/placeholder.svg') }}'">
+                                                    {% endif %}
+                                                {% else %}
+                                                    <img src="{{ asset('images/placeholder.svg') }}" class="card-img-top" alt="Pas d'image" style="height: 200px; object-fit: cover;">
+                                                {% endif %}
+                                                <div class="card-body d-flex flex-column">
+                                                    <h5 class="card-title">{{ currentReservation.objet ? currentReservation.objet.titre : 'N/A' }}</h5>
+                                                    <p class="card-text">
+                                                        <small class="text-muted">
+                                                            <strong>Du:</strong> {{ currentReservation.dateDebut ? currentReservation.dateDebut|date('d/m/Y') : 'N/A' }}
+                                                            {% if currentReservation.heureDebut %} à {{ currentReservation.heureDebut|date('H:i') }}{% endif %}
+                                                            <br>
+                                                            <strong>Au:</strong> {{ currentReservation.dateFin ? currentReservation.dateFin|date('d/m/Y') : 'N/A' }}
+                                                            {% if currentReservation.heureFin %} à {{ currentReservation.heureFin|date('H:i') }}{% endif %}
+                                                        </small>
+                                                    </p>
+                                                    <p class="card-text">
+                                                        <strong>Statut:</strong>
+                                                        {% if currentReservation.statut == 'Confirmé' %}
+                                                            <span class="badge bg-success">{{ currentReservation.statut }}</span>
+                                                        {% elseif currentReservation.statut == 'En attente' %}
+                                                            <span class="badge bg-warning">{{ currentReservation.statut }}</span>
+                                                        {% elseif currentReservation.statut == 'Refusé' %}
+                                                            <span class="badge bg-danger">{{ currentReservation.statut }}</span>
+                                                        {% else %}
+                                                            <span class="badge bg-secondary">{{ currentReservation.statut }}</span>
+                                                        {% endif %}
+                                                    </p>
+                                                    {% if currentReservation.objet and currentReservation.objet.montantLocation %}
+                                                    <p class="card-text">
+                                                        <strong class="text-primary">{{ currentReservation.objet.montantLocation }} DT</strong>
+                                                        {% if currentReservation.objet.uniteLocation %}
+                                                            <small class="text-muted">/ {{ currentReservation.objet.uniteLocation }}</small>
+                                                        {% endif %}
+                                                    </p>
+                                                    {% endif %}
+                                                    <div class="mt-auto">
+                                                        {% if currentReservation.statut == 'En attente' %}
+                                                            <a href="{{ path('app_reservation_payer', {'id': currentReservation.id}) }}" class="btn btn-success w-100 mb-2">
+                                                                <i class="fas fa-credit-card"></i> Payer
+                                                            </a>
+                                                        {% endif %}
+                                                        <a href="{{ path('app_reservation_confirmation', {'id': currentReservation.id}) }}" class="btn btn-primary w-100">
+                                                            <i class="fas fa-eye"></i> Voir les détails
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% set nbSlidesReservations = (reservations|length / 3)|round(0, 'ceil') %}
+                    {% if nbSlidesReservations > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselReservations" data-bs-slide="prev" style="background-color: rgba(0,0,0,0.5); width: 50px; height: 50px; border-radius: 50%; top: 50%; transform: translateY(-50%); left: 10px; opacity: 1;">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Précédent</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselReservations" data-bs-slide="next" style="background-color: rgba(0,0,0,0.5); width: 50px; height: 50px; border-radius: 50%; top: 50%; transform: translateY(-50%); right: 10px; opacity: 1;">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Suivant</span>
+                        </button>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <p class="text-center text-muted">Vous n'avez aucune réservation pour le moment.</p>
+                    <div class="text-center mt-4">
+                        <a href="#objects" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Parcourir les objets disponibles
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="page-section bg-light" id="feedback">
+    <div class="container">
+        <h2 class="page-section-heading text-center text-uppercase text-secondary mb-0">
+            Avis &amp; Réclamations
+        </h2>
+        <p class="text-center mt-3">
+            Zone pour laisser un avis, une note ou signaler un problème sur un objet ou un emprunt.
+        </p>
+    </div>
+</section>
+
+<section class="page-section" id="events">
+    <div class="container">
+        <h2 class="page-section-heading text-center text-uppercase text-secondary mb-0">
+            Événements écologiques
+        </h2>
+        <p class="text-center mt-3">
+            Liste des événements à venir (ateliers, nettoyages, dons, etc.).
+        </p>
+    </div>
+</section>
+
+<section class="page-section bg-light" id="profile">
+    <div class="container">
+        <h2 class="page-section-heading text-center text-uppercase text-secondary mb-0">
+            Mon profil
+        </h2>
+        <p class="text-center mt-3">
+            Informations utilisateur, ville, badge &quot;Éco-utilisateur&quot;, etc.
+        </p>
+    </div>
+</section>
+
+<div class="text-center my-5">
+    <a class="btn btn-primary btn-xl" href="/admin">
+        Accéder au tableau de bord admin
+    </a>
+</div>
+{% endblock %}
