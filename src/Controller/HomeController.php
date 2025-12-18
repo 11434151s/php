@@ -12,17 +12,20 @@ use Symfony\Component\Routing\Annotation\Route;
 class HomeController extends AbstractController
 {
     #[Route('/', name: 'home')]
-    public function index(Request $request, ObjetRepository $objetRepository, ReservationRepository $reservationRepository): Response
+    public function index(ObjetRepository $objetRepository, ReservationRepository $reservationRepository): Response
     {
-        //  les objets disponibles
+        // Les objets disponibles
         $objetsDisponibles = $objetRepository->findBy(['Statut' => 'Disponible']);
         
-        //  les réservations de l'utilisateur 
-        $session = $request->getSession();
-        $userId = $session->get('user_id', null);
+        // Les réservations de l'utilisateur connecté (si connecté)
+        $reservations = [];
+        $user = $this->getUser();
         
-        //  toutes les réservations 
-        $reservations = $reservationRepository->findAll();
+        if ($user) {
+            // Pour l'instant, on affiche toutes les réservations
+            // TODO: Filtrer par utilisateur quand la relation User-Reservation sera ajoutée
+            $reservations = $reservationRepository->findAll();
+        }
         
         return $this->render('home.html.twig', [
             'objets' => $objetsDisponibles,

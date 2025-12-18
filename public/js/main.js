@@ -199,41 +199,33 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   // Form Submission with Animations
+  // Note: Les formulaires de login et signup sont maintenant gérés par Symfony
+  // On garde juste l'animation visuelle sans empêcher la soumission
   const loginForm = document.getElementById('loginForm');
   if (loginForm) {
     loginForm.addEventListener('submit', function(e) {
-      e.preventDefault();
       const btn = this.querySelector('.auth-btn');
       const btnText = btn.querySelector('span');
-      const originalText = btnText.textContent;
-     
-      btnText.textContent = 'Connexion...';
-      btn.disabled = true;
-      btn.style.opacity = '0.7';
-     
-      // Simulate API call
-      setTimeout(() => {
-        window.location.href = '/dashboard';
-      }, 1500);
+      if (btn && btnText) {
+        btnText.textContent = 'Connexion...';
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+      }
+      // La soumission se fait normalement, pas de preventDefault()
     });
   }
 
   const signupForm = document.getElementById('signupForm');
   if (signupForm) {
     signupForm.addEventListener('submit', function(e) {
-      e.preventDefault();
       const btn = this.querySelector('.auth-btn');
       const btnText = btn.querySelector('span');
-      const originalText = btnText.textContent;
-     
-      btnText.textContent = 'Création du compte...';
-      btn.disabled = true;
-      btn.style.opacity = '0.7';
-     
-      // Simulate API call
-      setTimeout(() => {
-        window.location.href = '/dashboard';
-      }, 1500);
+      if (btn && btnText) {
+        btnText.textContent = 'Création du compte...';
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+      }
+      // La soumission se fait normalement, pas de preventDefault()
     });
   }
 

@@ -86,6 +86,9 @@
                   <li>
                     <a href="#"><i class="fa fa-cog"></i> Settings</a>
                   </li>
+                  <li>
+                    <a href="{{ path('logout') }}"><i class="fa fa-sign-out"></i> Déconnexion</a>
+                  </li>
                 </ul>
               </div>
             </div>
@@ -98,8 +101,21 @@
             </div>
             <nav class="nav navbar-nav">
               <ul class=" navbar-right">
-                <li class="nav-item">
-                  <span class="nav-link">Admin</span>
+                <li class="nav-item dropdown">
+                  <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                    <i class="fa fa-user"></i> 
+                    {% if app.user %}
+                      {{ app.user.email }}
+                    {% else %}
+                      Admin
+                    {% endif %}
+                    <span class="caret"></span>
+                  </a>
+                  <ul class="dropdown-menu">
+                    <li><a href="{{ path('home') }}"><i class="fa fa-home"></i> Retour au site</a></li>
+                    <li role="separator" class="divider"></li>
+                    <li><a href="{{ path('logout') }}"><i class="fa fa-sign-out"></i> Déconnexion</a></li>
+                  </ul>
                 </li>
               </ul>
             </nav>

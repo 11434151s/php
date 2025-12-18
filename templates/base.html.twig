@@ -6,6 +6,13 @@
   <title>{% block title %}{{ title|default('EcoShare') }}{% endblock %}</title>
   {% block stylesheets %}
     <link rel="stylesheet" href="/css/style.css">
+    <style>
+      /* Fond blanc */
+      body {
+        background-color: #ffffff; /* blanc */
+        color: #333; /* texte gris foncé pour contraste */
+      }
+    </style>
   {% endblock %}
 </head>
 <body data-theme="light">
@@ -15,20 +22,7 @@
         <span class="logo-mark">󰄛</span>
         <span>EcoShare</span>
       </a>
-      <div class="header-right">
-        <nav class="nav-links">
-          <a href="{{ path('home') }}" class="{% if app.request.attributes.get('_route') == 'home' %}active{% endif %}">Accueil</a>
-          <a href="#evenements">Événements</a>
-          <a href="#partenaires">Partenaires</a>
-          <a href="#publicites">Campagnes</a>
-          <a href="{{ path('dashboard') }}">Espace admin</a>
-        </nav>
-        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Changer le thème">
-          <span class="theme-icon theme-icon-sun">☀️</span>
-          <span class="theme-icon theme-icon-moon">🌙</span>
-          <span class="theme-toggle-thumb"></span>
-        </button>
-      </div>
+      
     </div>
   </header>
 

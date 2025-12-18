@@ -114,13 +114,8 @@ public function new(Request $request, EntityManagerInterface $entityManager, Obj
 
     #[Route('/{id}/facture', name: 'app_reservation_facture', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function genererFacture(Reservation $reservation): Response
+    
     {
-        // Vérifier si dompdf est disponible
-        if (!class_exists(\Dompdf\Dompdf::class)) {
-            // Si dompdf n'est pas installé, afficher un message d'erreur plus détaillé
-            $this->addFlash('error', 'La bibliothèque PDF (dompdf) n\'est pas installée. Veuillez exécuter: composer require dompdf/dompdf');
-            return $this->redirectToRoute('app_reservation_confirmation', ['id' => $reservation->getId()]);
-        }
 
         // Calculer le montant total
         $montantTotal = $this->calculateMontantTotal($reservation);
@@ -181,7 +176,7 @@ public function updateStatus(Request $request, Reservation $reservation, EntityM
         throw $this->createAccessDeniedException("Token invalide");
     }
 
-    // ⛔ Empêcher modification si le statut est déjà finalisé
+    // Empêcher modification si le statut est déjà finalisé
     if (in_array($reservation->getStatut(), ['Confirmé', 'Refusé'])) {
         $this->addFlash('error', 'Le statut est déjà finalisé et ne peut plus être modifié.');
         return $this->redirectToRoute('app_reservation_index');
@@ -344,67 +339,59 @@ public function updateStatus(Request $request, Reservation $reservation, EntityM
     /**
      * Calcule le montant total de location en fonction de la durée de la réservation
      */
-    private function calculateMontantTotal(Reservation $reservation): string
-    {
-        $objet = $reservation->getObjet();
-        if (!$objet || !$objet->getMontantLocation() || !$objet->getUniteLocation()) {
-            return '0.00';
-        }
+    private function calculateMontantTotal(Reservation $reservation): float
+{
+    $objet = $reservation->getObjet();
 
-        $dateDebut = $reservation->getDateDebut();
-        $heureDebut = $reservation->getHeureDebut();
-        $dateFin = $reservation->getDateFin();
-        $heureFin = $reservation->getHeureFin();
-
-        if (!$dateDebut || !$heureDebut || !$dateFin || !$heureFin) {
-            return '0.00';
-        }
-
-        // Créer les DateTime complets (date + heure)
-        $debut = new \DateTime($dateDebut->format('Y-m-d') . ' ' . $heureDebut->format('H:i:s'));
-        $fin = new \DateTime($dateFin->format('Y-m-d') . ' ' . $heureFin->format('H:i:s'));
-
-        if ($fin <= $debut) {
-            return '0.00';
-        }
-
-        // Calculer la différence en secondes
-        $diffSeconds = $fin->getTimestamp() - $debut->getTimestamp();
-        $montantLocation = (float) $objet->getMontantLocation();
-        $uniteLocation = $objet->getUniteLocation();
-
-        $duration = 0;
-        $totalPrice = 0;
-
-        switch ($uniteLocation) {
-            case 'heure':
-                $duration = ceil($diffSeconds / 3600); // Arrondir au supérieur
-                $totalPrice = $duration * $montantLocation;
-                break;
-            case 'jour':
-                $duration = ceil($diffSeconds / 86400); // Arrondir au supérieur
-                $totalPrice = $duration * $montantLocation;
-                break;
-            case 'semaine':
-                $duration = ceil($diffSeconds / (86400 * 7)); // Arrondir au supérieur
-                $totalPrice = $duration * $montantLocation;
-                break;
-            case 'mois':
-                // Approximation : 30 jours par mois
-                $duration = ceil($diffSeconds / (86400 * 30));
-                $totalPrice = $duration * $montantLocation;
-                break;
-            case 'an':
-                // Approximation : 365 jours par an
-                $duration = ceil($diffSeconds / (86400 * 365));
-                $totalPrice = $duration * $montantLocation;
-                break;
-            default:
-                return '0.00';
-        }
-
-        return number_format($totalPrice, 2, '.', '');
+    if (!$objet) {
+        return 0.0;
     }
+
+    $montantLocation = (float) $objet->getMontantLocation();
+    $uniteLocation = $objet->getUniteLocation();
+
+    if ($montantLocation <= 0 || !$uniteLocation) {
+        return 0.0;
+    }
+
+    $dateDebut = $reservation->getDateDebut();
+    $dateFin = $reservation->getDateFin();
+
+    if (!$dateDebut || !$dateFin || $dateFin <= $dateDebut) {
+        return 0.0;
+    }
+
+    // Calcul durée
+    $nbJours = (int) $dateDebut->diff($dateFin)->days;
+
+    // GARANTIE minimum 1 jour
+    $nbJours = max(1, $nbJours);
+
+    switch ($uniteLocation) {
+        case 'jour':
+            $duration = $nbJours;
+            break;
+
+        case 'semaine':
+            $duration = (int) ceil($nbJours / 7);
+            break;
+
+        case 'mois':
+            $duration = (int) ceil($nbJours / 30);
+            break;
+
+        case 'an':
+            $duration = (int) ceil($nbJours / 365);
+            break;
+
+        default:
+            // Si unité inconnue → on bloque
+            return 0.0;
+    }
+
+    return round($duration * $montantLocation, 2);
+}
+
 
     /**
      * Retourne les détails du calcul pour l'affichage
